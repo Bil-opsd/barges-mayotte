@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Barges Mayotte</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f3f4f6;
+            color: #1f2937;
+            padding-bottom: 70px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: #f3f4f6;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .header .time {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 18px;
+        }
+
+        .alert-banner {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            margin: 15px;
+            border-radius: 8px;
+        }
+
+        .alert-title {
+            font-weight: bold;
+            color: #92400e;
+            margin-bottom: 5px;
+        }
+
+        .alert-text {
+            font-size: 14px;
+            color: #78350f;
+        }
+
+        .next-departure {
+            background: white;
+            margin: 15px;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .next-departure h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #1f2937;
+        }
+
+        .departure-time {
+            font-size: 36px;
+            font-weight: bold;
+            color: #2563eb;
+            margin-bottom: 10px;
+        }
+
+        .departure-info {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            padding: 15px;
+        }
+
+        .menu-item {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .menu-item:active {
+            transform: scale(0.95);
+        }
+
+        .menu-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .menu-text {
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .page {
+            display: none;
+            padding: 15px;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .schedule-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .schedule-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .schedule-btn.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        .schedule-btn:not(.active) {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .schedule-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .schedule-item {
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            background: #f9fafb;
+        }
+
+        .schedule-item.next {
+            background: #dbeafe;
+            border: 2px solid #2563eb;
+            font-weight: bold;
+        }
+
+        .barge-card {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .barge-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+        }
+
+        .barge-name {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-inactive {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .tarif-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .tarif-price {
+            font-size: 36px;
+            font-weight: bold;
+            color: #2563eb;
+            margin: 10px 0;
+        }
+
+        .chat-button {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 30px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            font-size: 28px;
+            box-shadow: 0 4px 12px rgba(37,99,235,0.4);
+            cursor: pointer;
+            z-index: 100;
+        }
+
+        .chat-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 200;
+        }
+
+        .chat-modal.active {
+            display: flex;
+            align-items: flex-end;
+        }
+
+        .chat-container {
+            background: white;
+            width: 100%;
+            height: 75vh;
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            background: #2563eb;
+            color: white;
+            padding: 20px;
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 32px;
+            cursor: pointer;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .chat-message {
+            margin-bottom: 15px;
+            display: flex;
+        }
+
+        .chat-message.user {
+            justify-content: flex-end;
+        }
+
+        .chat-bubble {
+            max-width: 75%;
+            padding: 12px 16px;
+            border-radius: 15px;
+        }
+
+        .chat-message.user .chat-bubble {
+            background: #2563eb;
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .chat-message.assistant .chat-bubble {
+            background: #f3f4f6;
+            color: #1f2937;
+            border-bottom-left-radius: 5px;
+        }
+
+        .chat-input-container {
+            display: flex;
+            gap: 10px;
+            padding: 15px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 20px;
+            font-size: 15px;
+        }
+
+        .chat-send {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 5px 10px;
+            cursor: pointer;
+            color: #9ca3af;
+            transition: color 0.3s;
+        }
+
+        .nav-item.active {
+            color: #2563eb;
+        }
+
+        .nav-icon {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .nav-text {
+            font-size: 12px;
+        }
+
+        h2 {
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Page Accueil -->
+        <div id="home-page" class="page active">
+            <div class="header">
+                <h1>🚢 Barges Mayotte</h1>
+                <div class="time">
+                    <span>🕐</span>
+                    <span id="current-time"></span>
+                </div>
+            </div>
+
+            <div class="alert-banner">
+                <div class="alert-title">⚠️ Service réduit post-cyclone Chido</div>
+                <div class="alert-text">3 barges en service - Horaires 6h-20h</div>
+            </div>
+
+            <div class="next-departure">
+                <h2>🚢 Prochain départ</h2>
+                <div class="departure-time" id="next-time">--:--</div>
+                <div class="departure-info" id="next-direction">--</div>
+                <div class="departure-info" id="next-wait">--</div>
+            </div>
+
+            <div class="menu-grid">
+                <div class="menu-item" onclick="showPage('schedule')">
+                    <div class="menu-icon">📅</div>
+                    <div class="menu-text">Horaires</div>
+                </div>
+                <div class="menu-item" onclick="showPage('barges')">
+                    <div class="menu-icon">🚢</div>
+                    <div class="menu-text">Barges</div>
+                </div>
+                <div class="menu-item" onclick="showPage('tarifs')">
+                    <div class="menu-icon">💶</div>
+                    <div class="menu-text">Tarifs</div>
+                </div>
+                <div class="menu-item" onclick="showPage('info')">
+                    <div class="menu-icon">ℹ️</div>
+                    <div class="menu-text">Infos</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page Horaires -->
+        <div id="schedule-page" class="page">
+            <h2>📅 Horaires des Barges</h2>
+            
+            <div class="schedule-buttons">
+                <button class="schedule-btn active" id="btn-pt-gt" onclick="switchDirection('pt-gt')">
+                    Petite-Terre → Grande-Terre
+                </button>
+                <button class="schedule-btn" id="btn-gt-pt" onclick="switchDirection('gt-pt')">
+                    Grande-Terre → Petite-Terre
+                </button>
+            </div>
+
+            <div class="schedule-card">
+                <h3 id="schedule-title">Départ de : Ballou (Dzaoudzi)</h3>
+                <div id="schedule-list"></div>
+                <p style="margin-top: 15px; color: #6b7280; font-size: 14px;">⏱️ Durée de traversée : 15-20 minutes</p>
+            </div>
+        </div>
+
+        <!-- Page Barges -->
+        <div id="barges-page" class="page">
+            <h2>🚢 Flotte de Barges</h2>
+            <div id="barges-list"></div>
+        </div>
+
+        <!-- Page Tarifs -->
+        <div id="tarifs-page" class="page">
+            <h2>💶 Tarifs</h2>
+            
+            <div class="tarif-card">
+                <h3>🚶 Piéton</h3>
+                <div class="tarif-price">0,75€</div>
+                <p style="color: #6b7280;">Par trajet aller</p>
+                <div style="margin-top: 15px; font-size: 14px;">
+                    <p>📋 Carnet 10 voyages : 6,50€</p>
+                    <p>💳 Abonnement mensuel : 20€</p>
+                </div>
+            </div>
+
+            <div class="tarif-card">
+                <h3>🚗 Véhicule</h3>
+                <div class="tarif-price">15€</div>
+                <p style="color: #6b7280;">Par trajet aller (incluant le conducteur)</p>
+            </div>
+
+            <div style="background: #eff6ff; padding: 15px; border-radius: 10px; margin: 15px 0;">
+                <h4 style="margin-bottom: 10px;">Modes de paiement</h4>
+                <p>💶 Espèces | 💳 Carte bancaire | 📱 E-ticket</p>
+            </div>
+        </div>
+
+        <!-- Page Infos -->
+        <div id="info-page" class="page">
+            <h2>ℹ️ Informations Pratiques</h2>
+            
+            <div class="tarif-card">
+                <h3>⏱️ Durée de traversée</h3>
+                <p>15 à 20 minutes</p>
+            </div>
+
+            <div class="tarif-card">
+                <h3>🚢 Quais</h3>
+                <p>Ballou (Dzaoudzi) ↔ Gare Maritime (Mamoudzou)</p>
+            </div>
+
+            <div class="tarif-card">
+                <h3>📞 Contact urgence DTM</h3>
+                <p style="color: #2563eb; font-weight: bold; font-size: 18px;">0269 61 12 34</p>
+            </div>
+
+            <div class="tarif-card">
+                <h3>💡 Conseils</h3>
+                <ul style="list-style: none; padding: 0;">
+                    <li>• Arrivez 10-15 min avant le départ</li>
+                    <li>• Évitez les heures de pointe (7h-9h, 17h-19h)</li>
+                    <li>• Préparez votre titre de transport</li>
+                    <li>• Vérifiez la météo avant de voyager</li>
+                </ul>
+            </div>
+
+            <div class="alert-banner">
+                <div class="alert-title">⚠️ Situation actuelle</div>
+                <div class="alert-text">
+                    Suite au cyclone Chido, le service est réduit avec 3 barges opérationnelles.
+                    Des réparations sont en cours pour un retour à la normale.
+                </div>
+            </div>
+        </div>
+
+        <!-- Bouton Chat -->
+        <button class="chat-button" onclick="toggleChat()">💬</button>
+
+        <!-- Modal Chat -->
+        <div class="chat-modal" id="chat-modal">
+            <div class="chat-container">
+                <div class="chat-header">
+                    <h3>🤖 Assistant Barges IA</h3>
+                    <button class="chat-close" onclick="toggleChat()">×</button>
+                </div>
+                <div class="chat-messages" id="chat-messages">
+                    <div class="chat-message assistant">
+                        <div class="chat-bubble">
+                            Bonjour ! Je peux vous aider avec :<br>
+                            • Les horaires des barges<br>
+                            • Les tarifs<br>
+                            • Les informations sur les barges
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-input-container">
+                    <input type="text" class="chat-input" id="chat-input" placeholder="Posez votre question...">
+                    <button class="chat-send" onclick="sendMessage()">Envoyer</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="bottom-nav">
+            <div class="nav-item active" onclick="showPage('home')">
+                <div class="nav-icon">🏠</div>
+                <div class="nav-text">Accueil</div>
+            </div>
+            <div class="nav-item" onclick="showPage('schedule')">
+                <div class="nav-icon">📅</div>
+                <div class="nav-text">Horaires</div>
+            </div>
+            <div class="nav-item" onclick="showPage('barges')">
+                <div class="nav-icon">🚢</div>
+                <div class="nav-text">Barges</div>
+            </div>
+            <div class="nav-item" onclick="showPage('info')">
+                <div class="nav-icon">ℹ️</div>
+                <div class="nav-text">Infos</div>
+            </div>
+        </nav>
+    </div>
+
+    <script>
+        // Données
+        const schedulesPTtoGT = ['06:00', '07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00'];
+        const schedulesGTtoPT = ['06:30', '07:30', '08:30', '09:30', '10:30', '11:30', '12:30', '13:30', '14:30', '15:30', '16:30', '17:30', '18:30', '19:30', '20:30'];
+        
+        const barges = [
+            { name: 'Imane', capacity: 493, status: 'En service', vehicles: 50 },
+            { name: 'Le Polé', capacity: 690, status: 'En service', vehicles: 75 },
+            { name: 'Georges Nahouda', capacity: 400, status: 'En service', vehicles: 45 },
+            { name: 'La Chatouilleuse', capacity: 0, status: 'Réparation à Maurice', returnDate: 'Mars 2025' },
+            { name: 'Karihani', capacity: 0, status: 'Réparation à Mombasa', returnDate: 'Avril 2025' }
+        ];
+
+        let currentDirection = 'pt-gt';
+
+        // Mettre à jour l'heure
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('current-time').textContent = now.toLocaleTimeString('fr-FR');
+            updateNextDeparture();
+        }
+
+        // Calculer prochain départ
+        function updateNextDeparture() {
+            const now = new Date();
+            const currentMinutes = now.getHours() * 60 + now.getMinutes();
+            const schedules = currentDirection === 'pt-gt' ? schedulesPTtoGT : schedulesGTtoPT;
+            
+            for (let time of schedules) {
+                const [hours, minutes] = time.split(':').map(Number);
+                const scheduleMinutes = hours * 60 + minutes;
+                
+                if (scheduleMinutes > currentMinutes) {
+                    const waitMinutes = scheduleMinutes - currentMinutes;
+                    document.getElementById('next-time').textContent = time;
+                    document.getElementById('next-direction').textContent = 
+                        currentDirection === 'pt-gt' ? 'Petite-Terre → Grande-Terre' : 'Grande-Terre → Petite-Terre';
+                    document.getElementById('next-wait').textContent = `⏱️ Temps d'attente : ${waitMinutes} min`;
+                    return;
+                }
+            }
+            
+            document.getElementById('next-time').textContent = schedules[0];
+            document.getElementById('next-direction').textContent = 'Demain';
+            document.getElementById('next-wait').textContent = '';
+        }
+
+        // Changer de page
+        function showPage(pageName) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageName + '-page').classList.add('active');
+            
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            
+            if (pageName === 'schedule') {
+                renderSchedule();
+            } else if (pageName === 'barges') {
+                renderBarges();
+            }
+        }
+
+        // Changer direction
+        function switchDirection(direction) {
+            currentDirection = direction;
+            document.querySelectorAll('.schedule-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('btn-' + direction).classList.add('active');
+            renderSchedule();
+            updateNextDeparture();
+        }
+
+        // Afficher horaires
+        function renderSchedule() {
+            const schedules = currentDirection === 'pt-gt' ? schedulesPTtoGT : schedulesGTtoPT;
+            const title = currentDirection === 'pt-gt' ? 'Ballou (Dzaoudzi)' : 'Gare Maritime (Mamoudzou)';
+            
+            document.getElementById('schedule-title').textContent = 'Départ de : ' + title;
+            
+            const now = new Date();
+            const currentMinutes = now.getHours() * 60 + now.getMinutes();
+            let nextTime = null;
+            
+            for (let time of schedules) {
+                const [hours, minutes] = time.split(':').map(Number);
+                if (hours * 60 + minutes > currentMinutes) {
+                    nextTime = time;
+                    break;
+                }
+            }
+            
+            const html = schedules.map(time => `
+                <div class="schedule-item ${time === nextTime ? 'next' : ''}">
+                    ${time} ${time === nextTime ? '← Prochain départ' : ''}
+                </div>
+            `).join('');
+            
+            document.getElementById('schedule-list').innerHTML = html;
+        }
+
+        // Afficher barges
+        function renderBarges() {
+            const html = barges.map(barge => `
+                <div class="barge-card">
+                    <div class="barge-header">
+                        <div class="barge-name">${barge.name}</div>
+                        <span class="status-badge ${barge.status === 'En service' ? 'status-active' : 'status-inactive'}">
+                            ${barge.status}
+                        </span>
+                    </div>
+                    ${barge.status === 'En service' ? `
+                        <p>👥 Capacité : ${barge.capacity} passagers</p>
+                        <p>🚗 Véhicules : ${barge.vehicles} places</p>
+                    ` : `
+                        <p>Retour prévu : ${barge.returnDate}</p>
+                    `}
+                </div>
+            `).join('');
+            
+            document.getElementById('barges-list').innerHTML = html;
+        }
+
+        // Chat
+        function toggleChat() {
+            document.getElementById('chat-modal').classList.toggle('active');
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Ajouter message utilisateur
+            addChatMessage(message, 'user');
+            input.value = '';
+            
+            // Simuler réponse IA
+            setTimeout(() => {
+                let response = 'Je peux vous aider avec les horaires, tarifs et informations sur les barges. Que voulez-vous savoir ?';
+                
+                if (message.toLowerCase().includes('horaire') || message.toLowerCase().includes('prochain')) {
+                    const now = new Date();
+                    const next = document.getElementById('next-time').textContent;
+                    const wait = document.getElementById('next-wait').textContent;
+                    response = `Le prochain départ est à ${next}. ${wait}`;
+                } else if (message.toLowerCase().includes('tarif') || message.toLowerCase().includes('prix')) {
+                    response = 'Le tarif piéton est de 0,75€ par trajet. Pour les véhicules, c\'est 15€.';
+                } else if (message.toLowerCase().includes('barge')) {
+                    response = 'Actuellement, 3 barges sont en service : Imane, Le Polé et Georges Nahouda.';
+                }
+                
+                addChatMessage(response, 'assistant');
+            }, 1000);
+        }
+
+        function addChatMessage(text, role) {
+            const messagesDiv = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'chat-message ' + role;
+            messageDiv.innerHTML = `<div class="chat-bubble">${text}</div>`;
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        // Initialisation
+        setInterval(updateTime, 1000);
+        updateTime();
+        renderSchedule();
+        renderBarges();
+
+        // Support toucher Enter pour envoyer
+        document.getElementById('chat-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+</html>
